@@ -1,183 +1,121 @@
-![Screenshot 2024-09-15 101758](https://github.com/user-attachments/assets/b0b6dfaf-2cff-473d-a3e3-9c01c67e584b)
+# Customer Retention Intelligence - Technical Documentation
 
-# Customer Retention Intelligence
+## Overview
+This repository hosts the **Customer Retention Intelligence** system, a Flask-based web application serving a machine learning model for churn prediction. The system utilizes a Random Forest classifier to evaluate customer metrics and compute a retention probability score.
 
-In the fiercely competitive telecommunications landscape, retaining your existing user base is paramount. "Customer Churn"—the phenomenon of users migrating to competitors—can severely erode profitability. This project, **Customer Retention Intelligence**, leverages advanced predictive modeling to identify at-risk customers by analyzing their usage patterns, service interactions, and behavioral metrics. By proactively identifying these signals, service providers can implement targeted retention strategies to enhance customer satisfaction and loyalty.
+## Technical Architecture
 
-This repository contains the complete analytical toolkit used to predict customer attrition, from raw data processing to the deployment of the prediction engine. It also provides deep insights into the drivers of churn and actionable recommendations for business stakeholders.
+The application follows a standard Model-View-Controller (MVC) pattern adapted for a micro-web service:
 
----
+1.  **Frontend**: HTML5/CSS3 templates (`templates/index.html`) handling user input.
+2.  **Backend API**: Flask (`app.py`) managing routing, data processing, and inference.
+3.  **Inference Engine**: `scikit-learn` pipeline with pre-trained artifacts.
 
-## Table of Contents
-- [Executive Summary](#executive-summary)
-- [Mission Objective](#mission-objective)
-- [Methodology](#methodology)
-- [Analytical Insights](#analytical-insights)
-- [Visual Analytics](#visual-analytics)
-- [Strategic Findings](#strategic-findings)
-- [References](#references)
-- [Usage Instructions](#usage-instructions)
-- [Running the Intelligence Engine](#running-the-intelligence-engine)
-- [Deployment](#deployment)
+### Stack
+-   **Runtime**: Python 3.x
+-   **Web Framework**: Flask
+-   **ML Framework**: scikit-learn
+-   **Data Processing**: Pandas, NumPy
+-   **Serialization**: Pickle
 
----
+## Project Structure
 
-## Executive Summary
+```text
+.
+├── app.py                 # Main application entry point & API routes
+├── models/                # Serialized model artifacts
+│   ├── random_forest_model.pkl
+│   ├── label_encoder.pkl
+│   └── standard_scaler.pkl
+├── templates/             # Jinja2 templates for UI
+│   └── index.html
+├── static/                # Static assets (CSS)
+│   └── styles.css
+├── data/                  # Raw and processed datasets
+├── requirements.txt       # Python dependencies
+└── README.md              # Technical documentation
+```
 
-Customers today have limitless options for communication services. Their satisfaction is fragile, often hinging on a single support interaction or service disruption. Understanding the nuanced reasons behind a customer's decision to leave is critical for sustainable growth.
+## API Documentation
 
-The **Customer Retention Intelligence** system analyzes the "Churn Rate"—a vital health metric for any subscription business. By reducing churn, companies avoid the steep costs of acquiring new customers. The insights generated here empower decision-makers to formulate precise interventions, personalize offerings, and build lasting trust.
+### `POST /predict`
+Endpoint for real-time inference.
 
----
+**Request Format**: `x-www-form-urlencoded`
 
-## Mission Objective
+| Parameter | Type | Description |
+| :--- | :--- | :--- |
+| `international_plan` | string | 'yes'/'no' |
+| `voice_mail_plan` | string | 'yes'/'no' |
+| `account_length` | int | Duration of account in days |
+| `number_vmail_messages` | int | Count of voicemail messages |
+| `total_day_minutes` | float | Total minutes used during day |
+| `total_day_calls` | float | Total calls made during day |
+| `total_eve_minutes` | float | Total minutes used during evening |
+| `total_eve_calls` | float | Total calls made during evening |
+| `total_night_minutes` | float | Total minutes used during night |
+| `total_night_calls` | float | Total calls made during night |
+| `total_intl_minutes` | float | Total international minutes |
+| `total_intl_calls` | float | Total international calls |
+| `customer_service_calls` | int | Number of calls to CS |
 
-Our primary goal is to deploy a high-precision predictive classifier that segments customers based on their likelihood to churn. This leverages a rich dataset of demographic and behavioral attributes.
+**Response**: HTML Document containing inference result.
 
-1. **Strategic Data Overview:**
-   Analyzing core attributes including tenure, partnership status, and dependents to understand the customer lifecycle.
+## Model Specifications
 
-2. **Customer Profiling:**
-   Deep diving into demographics, billing preferences, and payment habits to construct detailed user personas.
+-   **Algorithm**: Random Forest Classifier
+-   **Preprocessing**:
+    -   **Categorical**: Label Encoding (custom pickle artifact)
+    -   **Numerical**: Standard Scaling (`StandardScaler`)
+-   **Artifact Loading**: Models are loaded into memory on application startup to ensure low-latency inference.
 
-3. **Service Ecosystem Analysis:**
-   Evaluating the impact of add-on services like Online Security, Tech Support, and Streaming media on retention.
+## Visual Artifacts & Dashboard Performance
 
-4. **Financial & Contractual Metrics:**
-   Correlating contract duration and paperless billing choices with long-term loyalty.
+The following visualizations illustrate data distribution, feature importance, and model performance metrics derived during the training phase.
 
-5. **Retention Analytics Pipeline:**
-   A structured approach covering EDA (Exploratory Data Analysis), Feature Engineering, and Model Training to derive actionable conclusions.
+### Feature Analysis
+| Categorical Drivers | Target Distribution |
+|---|---|
+| ![Categorical Features](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/ce2e270e-2118-41b5-8207-1fccd2e98982) | ![Churn Target Variable](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/681e2805-d61e-4d56-be55-fa0495a5bfd5) |
 
-6. **Interactive Dashboards:**
-   Utilizing Power BI to render complex data into intuitive visual narratives for stakeholders.
+### Demographics & Usage
+| Customer Demographics | Distribution Metrics |
+|---|---|
+| ![Customer Information](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/234d902f-f514-4d2f-b28a-6d5813c67909) | ![Distribution Analysis](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/e72dbd50-9c94-4c44-bf89-1b3baa090a64) |
 
----
+### Tenure Analysis
+| Mean Tenure | Loyalty Correlation |
+|---|---|
+| ![Mean Tenure](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/0f8feb7e-d723-4061-beb6-62275d6a54b9) | ![Screenshot](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/5942dbb4-47c7-467e-a075-14dc47ca7572) |
 
-## Methodology
-
-1. **Data Ingestion & Refining:**
-   - Aggregated a holistic dataset of customer interactions and service details.
-   - Performed rigorous cleaning to handle missing values and inconsistencies.
-
-2. **Exploratory Intel (EDA):**
-   - Uncovered latent patterns and correlations driving attrition.
-   - Segmented user bases to identify high-risk cohorts.
-
-3. **Predictive Core:**
-   - Trained and optimized machine learning algorithms (Logistic Regression, Random Forest, Gradient Boosting).
-   - Selected the best-performing model based on precision and recall to minimize false negatives.
-
-4. **Visual Storytelling:**
-   - Deployed interactive Power BI dashboards to track retention metrics in real-time.
-
----
-
-## Analytical Insights
-
-Discover the hidden factors influencing customer loyalty through our comprehensive analysis.
-
-| Feature                                      | Visualization                                                                                       |
-|----------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| Categorical Drivers                          | ![Categorical Features](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/ce2e270e-2118-41b5-8207-1fccd2e98982)   |
-| Attrition Target                             | ![Churn Target Variable](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/681e2805-d61e-4d56-be55-fa0495a5bfd5)  |
-| Demographics Breakdown                       | ![Customer Information](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/234d902f-f514-4d2f-b28a-6d5813c67909)   |
-| Distribution Metrics                         | ![Distribution Analysis](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/e72dbd50-9c94-4c44-bf89-1b3baa090a64)   |
-| Mean Tenure Analysis                         | ![Mean Tenure](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/0f8feb7e-d723-4061-beb6-62275d6a54b9)         |
-| Loyalty vs Tenure                            | ![Screenshot](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/5942dbb4-47c7-467e-a075-14dc47ca7572)          |
-
----
-
-## Visual Analytics
-
-Explore our interactive Power BI suite designed for executive reporting and tactical planning.
-
-| Executive Overview | Deep Dive Analytics |
-|---------------|-------------|
+### Dashboard Preview
+| Executive View | Deep Dive |
+|---|---|
 | ![Overview](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/18855f1b-fefe-4317-bede-fb8219d67e9f) | ![detailed_insights](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction/assets/143819712/7c068b03-4cdb-4659-b3e3-c15dc481cd59) |
-| High-level view of health metrics, preferences, and revenue risks. | Granular analysis of customer segments and service usage behaviors. |
 
-<p align="center">
-  <a href="https://app.powerbi.com/links/t0l3Kk1rqd?ctid=a2e8c89e-7534-4ccf-b1fa-00c12005cb9d&pbi_source=linkShare">
-    <img src="https://img.shields.io/badge/Power%20BI-Live%20Dashboard-gold?style=for-the-badge&logo=powerbi" alt="Power BI Dashboard">
-  </a>
-</p>
+## Setup & Deployment
 
-*Access the live Power BI dashboard to manipulate data variables and generate custom insights.*
+### Local Development
 
----
-
-## Strategic Findings
-
-- **Risk Segmentation:** identified specific demographic groups with the highest propensity to leave.
-- **Service Value:** Tech support and security features are strong retention drivers.
-- **Contract Impact:** Short-term contracts significantly correlate with higher turnover.
-
----
-
-## References
-
-- [Customer Acquisition vs Retention Costs](https://hockeystack.com/blog/average-customer-acquisition-cost-by-industry/)
-- [SaaS Metrics Guide](https://www.klipfolio.com/resources/kpi-examples/call-center/subscriber-acquisition-cost)
-- [Understanding Churn](https://www.zendesk.com/in/blog/customer-churn-rate/#georedirect)
-- [Retention Strategies](https://www.profitwell.com/customer-churn/churn-prevention)
-
----
-
-## Usage Instructions
-
-### Initialization
-
-1.  **Clone the Repository**
-
+1.  **Clone Repository**
     ```bash
-    git clone <your-new-repo-url>
-    cd <your-project-directory>
+    git clone <repository_url>
+    cd <repository_directory>
     ```
 
 2.  **Install Dependencies**
-
     ```bash
     pip install -r requirements.txt
     ```
 
-3.  **Explore the Data**
-    - Navigate the `data/` directory to understand the raw input format.
+3.  **Run Application**
+    ```bash
+    python app.py
+    ```
+    Server will start at `http://127.0.0.1:5000`.
 
-### Running the Intelligence Engine
-
-To launch the predictive web interface:
-
-```bash
-python app.py
-```
-
-Once running, access the dashboard at:
-
-```
-http://127.0.0.1:5000/
-```
-
-**Interface Preview:**
-
-| Input Form | Risk Prediction |
-|---------|---------|
+### Application Interface
+| Input Form | Inference Result |
+|---|---|
 | ![Image 1](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction-ML-PowerBI/assets/143819712/9666462b-b639-4ba4-8739-ad43b9ae80f5) | ![Image 2](https://github.com/virajbhutada/Telecom-Customer-Churn-Prediction-ML-PowerBI/assets/143819712/25373380-8e11-4b4e-9673-651b0dd90f90) |
-
-- **Input:** Enter customer service metrics and demographic data.
-- **Predict:** The system will calculate the retention probability.
-
----
-
-## Deployment
-
-Deploy this solution to any standard Python hosting environment (Heroku, AWS Elastic Beanstalk, Azure App Service).
-
-1. **Environment Config:** Ensure `requirements.txt` is present.
-2. **Deploy:** Push to your production branch or use CLI tools.
-3. **Monitor:** Track application performance and prediction accuracy.
-
-### Connect With Me
-
-**[![LinkedIn](https://img.shields.io/badge/LinkedIn-Profile-blue?logo=linkedin)](https://www.linkedin.com/) [![GitHub](https://img.shields.io/badge/GitHub-Profile-2b3137?logo=github)](https://github.com/)**
 
