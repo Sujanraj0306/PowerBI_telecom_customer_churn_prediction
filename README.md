@@ -99,8 +99,8 @@ The following visualizations illustrate data distribution, feature importance, a
 
 1.  **Clone Repository**
     ```bash
-    git clone <repository_url>
-    cd <repository_directory>
+    git clone <https://github.com/Sujanraj0306/PowerBI_telecom_customer_churn_prediction>
+    cd <https://github.com/Sujanraj0306/PowerBI_telecom_customer_churn_prediction>
     ```
 
 2.  **Install Dependencies**
